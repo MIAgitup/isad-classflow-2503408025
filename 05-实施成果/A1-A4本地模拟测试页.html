@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ClassFlow A1/A4 本地模拟测试页</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="./A1-style.css-追加片段.css">
+  <link rel="stylesheet" href="./A4-style.css-追加片段.css">
+  <script src="./classflow.js"></script>
+  <style>
+    body {
+      margin: 0;
+      padding: 28px 18px 90px;
+      background: #f3f6fb;
+      color: #1f2937;
+      font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+    }
+    #cfTestPanel {
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+    .tp-hero {
+      padding: 22px 24px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #1d4ed8, #4f46e5);
+      color: #fff;
+      box-shadow: 0 12px 30px rgba(37, 99, 235, .22);
+    }
+    .tp-hero h1 { margin: 0 0 8px; font-size: 24px; }
+    .tp-hero p { margin: 4px 0; line-height: 1.7; opacity: .92; }
+    .tp-badges { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; }
+    .tp-badge {
+      display: inline-flex;
+      align-items: center;
+      min-height: 28px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.16);
+      font-size: 12px;
+    }
+    .tp-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 16px;
+      margin-top: 18px;
+    }
+    .tp-card {
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, .05);
+    }
+    .tp-card h2 { margin: 0 0 10px; font-size: 18px; }
+    .tp-card h3 { margin: 14px 0 6px; font-size: 15px; }
+    .tp-card p, .tp-card li { line-height: 1.75; font-size: 14px; }
+    .tp-card ol, .tp-card ul { padding-left: 22px; margin: 8px 0; }
+    .tp-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0; }
+    .tp-btn {
+      appearance: none;
+      border: 0;
+      border-radius: 10px;
+      min-height: 42px;
+      padding: 9px 14px;
+      background: #2563eb;
+      color: #fff;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .tp-btn.secondary { background: #4b5563; }
+    .tp-btn.warn { background: #b45309; }
+    .tp-btn:active { transform: translateY(1px); }
+    .tp-data {
+      width: 100%;
+      box-sizing: border-box;
+      margin: 8px 0;
+      padding: 10px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      background: #f9fafb;
+      font: 12px/1.65 Consolas, "Microsoft YaHei", monospace;
+      white-space: pre;
+      overflow-x: auto;
+    }
+    .tp-expect {
+      border-left: 4px solid #93c5fd;
+      background: #eff6ff;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      line-height: 1.8;
+    }
+    .tp-ok { color: #047857; font-weight: 700; }
+    .tp-no { color: #b91c1c; font-weight: 700; }
+    .tp-note {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border: 1px dashed #c7d2fe;
+      border-radius: 10px;
+      background: #f5f7ff;
+      color: #374151;
+      font-size: 13px;
+      line-height: 1.75;
+    }
+    #tpToast {
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      transform: translateX(-50%);
+      z-index: 99999;
+      max-width: min(680px, calc(100vw - 32px));
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: rgba(17,24,39,.92);
+      color: #fff;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .18s ease;
+    }
+    #tpToast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+<main id="cfTestPanel">
+  <section class="tp-hero">
+    <h1>ClassFlow A1 / A4 本地模拟测试页</h1>
+    <p>本页只使用虚构数据和内存模拟云端，不连接真实课堂云端，也不会读取或上传真实名单。</p>
+    <div class="tp-badges">
+      <span class="tp-badge">A1：重复 / 非法 / 缺失 / 专业缺省</span>
+      <span class="tp-badge">A4：无效选项 / 正确率 / 空状态 / CSV</span>
+      <span class="tp-badge">当前构建：<b id="tpBuildName">A1 + A4 最终合并版</b></span>
+    </div>
+  </section>
+
+  <div class="tp-grid">
+    <section class="tp-card">
+      <h2>一、A1 异常名单导入</h2>
+      <p>点击下面按钮会自动打开 ClassFlow 导入窗、填入测试数据并解析。若浏览器拦截脚本点击，可手动复制数据后从右下角 CF 悬浮条进入。</p>
+      <div class="tp-actions">
+        <button class="tp-btn" id="btnFillBad">一键填入异常名单并预览</button>
+        <button class="tp-btn secondary" id="btnCopyBad">复制异常数据</button>
+        <button class="tp-btn warn" id="btnResetRoster">清空本机测试名单</button>
+      </div>
+      <div class="tp-data" id="badDataView"></div>
+      <div class="tp-expect">
+        <b>预期行号与结果：</b><br>
+        第 3 行李四专业显示“未填写”；<br>
+        第 5 行王五为首次出现，有效；<br>
+        第 6 行提示与第 5 行学号重复；<br>
+        第 7 行提示学号含非数字字符；<br>
+        第 8 行提示学号位数应为 8-12 位（当前 7 位）；<br>
+        第 9 行提示学号缺失；<br>
+        汇总应为 <span class="tp-ok">成功 3 行 / 跳过 4 行</span>。
+      </div>
+      <h3>追加判重测试</h3>
+      <p>先完成一次上面的导入，再点下面按钮。导入模式选择“追加到现有名单”，预期 2503408001 与现有名单重复，2503408008 可成功导入。</p>
+      <div class="tp-actions">
+        <button class="tp-btn" id="btnFillAppend">填入追加判重数据</button>
+        <button class="tp-btn secondary" id="btnCopyAppend">复制追加数据</button>
+      </div>
+      <div class="tp-data" id="appendDataView"></div>
+    </section>
+
+    <section class="tp-card">
+      <h2>二、A4 答题统计模拟</h2>
+      <p>下面数据由页面内置的假云端提供。A4 代码生效后，点按钮应打开统计弹窗；若当前仍是 A1 旧统计，占比分母会把无效 choice 也算进去，这正是要修复的问题。</p>
+      <div class="tp-actions">
+        <button class="tp-btn" id="btnStats9001">打开题 9001 统计</button>
+        <button class="tp-btn secondary" id="btnStats9002">打开题 9002 空状态</button>
+      </div>
+      <div class="tp-expect">
+        <b>题 9001 造数：</b>A=6、B=2、C=1、D=1、无效 choice=9 共 1 份。<br>
+        合法作答 10 份，总记录 11 份，无效作答 1 份；A/B/C/D 占比应为
+        60% / 20% / 10% / 10%，正确率 60%。<br>
+        <b>题 9002：</b>0 份作答，应显示“暂无作答”，不能白屏或报错。
+      </div>
+      <div class="tp-note">
+        CSV 导出请重点检查：UTF-8 BOM、Excel 打开不乱码、题干含逗号/引号时不错列、正确率为空时不写成 0。
+      </div>
+    </section>
+
+    <section class="tp-card">
+      <h2>三、手工验收清单</h2>
+      <ol>
+        <li>预览表是否显示物理行号，且中间空行不会让后续行号前移。</li>
+        <li>重复、非法、缺失行是否有不同底色和完整文字原因。</li>
+        <li>修改列映射或切换替换/追加模式后，汇总是否立即重算。</li>
+        <li>确认导入后是否显示“成功 N 行 / 跳过 M 行”和可展开明细。</li>
+        <li>专业为空是否显示并写入“未填写”。</li>
+        <li>A4 统计分母是否排除无效 choice，正确率是否使用 answer_index。</li>
+        <li>0 作答、无标准答案、CSV 导出是否符合预期。</li>
+      </ol>
+      <p class="tp-note">建议每一步截图保存到 D6 测试证据目录；截图中不要出现真实同学学号和姓名，本页已全部使用虚构数据。</p>
+    </section>
+
+    <section class="tp-card">
+      <h2>四、最终合并版说明</h2>
+      <p>本归档页已改为加载同目录下的最终文件 <code>classflow.js</code>，该文件同时包含 A1 与 A4 改动，不再依赖开发阶段的 <code>classflow-A1-patched.js</code> 或 <code>classflow-A4-patched.js</code>。</p>
+      <div class="tp-data">http://127.0.0.1:8123/05-实施成果/A1-A4本地模拟测试页.html</div>
+      <p>本页使用内存模拟云端，不加载真实 <code>classflow-cloud.js</code>；云端 <code>answer_index</code> 查询字段修复仍需在完整站点或代码审查中验证。</p>
+    </section>
+  </div>
+</main>
+<div id="tpToast" role="status" aria-live="polite"></div>
+
+<script>
+  /* ---------- 测试数据：全部虚构 ---------- */
+  var BAD_ROWS = [
+    ["序号", "学号", "姓名", "专业"],
+    ["1", "2503408001", "张三", "信息资源管理"],
+    ["2", "2503408002", "李四", ""],
+    "",
+    ["3", "2503408003", "王五", "信息资源管理"],
+    ["4", "2503408003", "王重复", "信息资源管理"],
+    ["5", "25034080A4", "赵六", "信息资源管理"],
+    ["6", "1234567", "孙七", "信息资源管理"],
+    ["7", "", "周八", "信息资源管理"]
+  ];
+  var APPEND_ROWS = [
+    ["序号", "学号", "姓名", "专业"],
+    ["1", "2503408001", "张三", "信息资源管理"],
+    ["8", "2503408008", "吴九", "信息资源管理"]
+  ];
+  function toTsv(rows) {
+    return rows.map(function (r) {
+      return Array.isArray(r) ? r.join("\t") : "";
+    }).join("\n");
+  }
+  var BAD_TEXT = toTsv(BAD_ROWS);
+  var APPEND_TEXT = toTsv(APPEND_ROWS);
+  document.getElementById("badDataView").textContent = BAD_TEXT;
+  document.getElementById("appendDataView").textContent = APPEND_TEXT;
+
+  function showToast(msg) {
+    var el = document.getElementById("tpToast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(function () { el.classList.remove("show"); }, 2200);
+  }
+
+  function copyText(text, okMsg) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        showToast(okMsg || "已复制");
+      }).catch(function () { window.prompt("请手动复制：", text); });
+    } else {
+      window.prompt("请手动复制：", text);
+    }
+  }
+
+  document.getElementById("btnCopyBad").onclick = function () {
+    copyText(BAD_TEXT, "异常名单已复制");
+  };
+  document.getElementById("btnCopyAppend").onclick = function () {
+    copyText(APPEND_TEXT, "追加数据已复制");
+  };
+  document.getElementById("btnResetRoster").onclick = function () {
+    localStorage.removeItem("isad_classflow_roster_v1");
+    showToast("已清空，正在刷新…");
+    setTimeout(function () { location.reload(); }, 500);
+  };
+
+  /* ---------- 拦截仓库 JSON，避免读到真实名单 ---------- */
+  (function () {
+    var originalFetch = window.fetch.bind(window);
+    window.fetch = function (input, init) {
+      var url = String(input && input.url ? input.url : input);
+      if (url.indexOf("%E9%80%89%E8%AF%BE%E5%90%8D%E5%8D%95.json") > -1 ||
+          url.indexOf("选课名单.json") > -1) {
+        return Promise.resolve(new Response(JSON.stringify({
+          课程: "本地模拟课程",
+          更新时间: "",
+          学生: []
+        }), { status: 200, headers: { "Content-Type": "application/json" } }));
+      }
+      return originalFetch(input, init);
+    };
+  })();
+
+  /* ---------- 内存假云端：不访问 workbuddy / GitHub ---------- */
+  (function () {
+    var now = new Date().toISOString();
+    var questions = [
+      {
+        id: 9001,
+        room: "TEST-DEMO",
+        stem: "下列哪一项属于需求分析阶段的核心产出？（模拟题，题干包含逗号, 和引号\"用于测试 CSV）",
+        options: JSON.stringify(["需求规格说明书", "项目计划", "测试报告", "用户手册"]),
+        answer_index: 0,
+        published: true,
+        created_at: now
+      },
+      {
+        id: 9002,
+        room: "TEST-DEMO",
+        stem: "暂无作答的模拟题",
+        options: JSON.stringify(["选项 A", "选项 B", "选项 C", "选项 D"]),
+        answer_index: null,
+        published: true,
+        created_at: now
+      }
+    ];
+    function ans(id, choice, name) {
+      return {
+        id: id,
+        question_id: 9001,
+        display_name: name,
+        choice: choice,
+        created_at: now
+      };
+    }
+    var answers9001 = [
+      ans(1, 0, "学生01"), ans(2, 0, "学生02"), ans(3, 0, "学生03"),
+      ans(4, 0, "学生04"), ans(5, 0, "学生05"), ans(6, 0, "学生06"),
+      ans(7, 1, "学生07"), ans(8, 1, "学生08"),
+      ans(9, 2, "学生09"), ans(10, 3, "学生10"),
+      ans(11, 9, "异常选项")
+    ];
+
+    window.ClassFlowCloud = {
+      config: { defaultRoom: "TEST-DEMO", pollMs: 60000 },
+      ready: function () { return Promise.resolve(); },
+      getIdentity: function () {
+        return { role: "teacher", room: "TEST-DEMO", nickname: "测试教师" };
+      },
+      setIdentity: function () {},
+      clearIdentity: function () {},
+      checkTeacherCode: function () { return true; },
+      fetchDanmaku: function () { return Promise.resolve([]); },
+      sendDanmaku: function () { return Promise.resolve({}); },
+      hideDanmaku: function () { return Promise.resolve({}); },
+      fetchQuestions: function () {
+        return Promise.resolve(questions.filter(function (q) { return q.published; }));
+      },
+      fetchQuestionById: function (id) {
+        return Promise.resolve(questions.filter(function (q) {
+          return String(q.id) === String(id);
+        }));
+      },
+      publishQuestion: function (q) {
+        var saved = {
+          id: 9100 + questions.length,
+          stem: q.stem,
+          options: q.options,
+          answer_index: q.answer_index,
+          published: true,
+          created_at: now
+        };
+        questions.push(saved);
+        return Promise.resolve(saved);
+      },
+      withdrawQuestion: function (id) {
+        questions.forEach(function (q) {
+          if (String(q.id) === String(id)) q.published = false;
+        });
+        return Promise.resolve({ id: id, published: false });
+      },
+      fetchAnswers: function (qid) {
+        return Promise.resolve(String(qid) === "9001" ? answers9001 : []);
+      },
+      submitAnswer: function () { return Promise.resolve({}); }
+    };
+  })();
+
+  /* ---------- 自动打开 ClassFlow 弹窗 ---------- */
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+  async function openDockTool(action) {
+    var toggle = document.querySelector("#cfToggle");
+    var tools = document.querySelector("#cfTools");
+    if (toggle && tools && tools.hidden) toggle.click();
+    await wait(100);
+    var btn = document.querySelector('[data-cf="' + action + '"]');
+    if (btn) btn.click();
+  }
+
+  async function openImportAndFill(kind) {
+    await openDockTool("roster");
+    await wait(250);
+
+    var input = document.querySelector("#cfInput");
+    if (!input) {
+      var reimport = document.querySelector('[data-cf-modal="import"]');
+      if (reimport) {
+        reimport.click();
+        await wait(180);
+        input = document.querySelector("#cfInput");
+      }
+    }
+    if (!input) {
+      showToast("未找到导入框，请手动从 CF 悬浮条进入导入");
+      return;
+    }
+
+    input.value = kind === "append" ? APPEND_TEXT : BAD_TEXT;
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+
+    if (kind === "append") {
+      var radio = document.querySelector('input[name="cfMode"][value="append"]');
+      if (radio && !radio.disabled) {
+        radio.checked = true;
+        radio.dispatchEvent(new Event("change", { bubbles: true }));
+      } else {
+        showToast("追加模式不可用：请先完成一次导入");
+      }
+    }
+
+    await wait(80);
+    var parseBtn = document.querySelector("#cfParse");
+    if (parseBtn) parseBtn.click();
+  }
+
+  document.getElementById("btnFillBad").onclick = function () {
+    openImportAndFill("bad");
+  };
+  document.getElementById("btnFillAppend").onclick = function () {
+    openImportAndFill("append");
+  };
+
+  async function openStats(qid) {
+    await openDockTool("live");
+    await wait(650);
+    var btn = document.querySelector('[data-stats="' + qid + '"]');
+    if (btn) btn.click();
+    else showToast("题目列表尚未加载，请稍后再点一次");
+  }
+  document.getElementById("btnStats9001").onclick = function () { openStats("9001"); };
+  document.getElementById("btnStats9002").onclick = function () { openStats("9002"); };
+
+  document.getElementById("tpBuildName").textContent = "A1 + A4 最终合并版";
+</script>
+</body>
+</html>

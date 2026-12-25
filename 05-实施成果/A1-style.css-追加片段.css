@@ -1,0 +1,137 @@
+/* ===========================================================
+   ClassFlow · A1 名单导入健壮性（配套 classflow.js）
+   用法：追加到 style.css 末尾的 ClassFlow 段内即可
+   =========================================================== */
+
+/* ---------- 预览表：行号列 ---------- */
+.cf-pv-lineno {
+  width: 84px;
+  min-width: 84px;
+  white-space: nowrap;
+  font-size: 12px;
+  color: #6b7280;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 预览表：问题行高亮 ---------- */
+/* 重复学号（浅橙） */
+.cf-pv-row.cf-pv-dup > td {
+  background: #fff7e6;
+}
+/* 学号非法 / 缺失（浅红） */
+.cf-pv-row.cf-pv-bad > td {
+  background: #fef2f2;
+}
+
+/* ---------- 预览表：原因标签 ---------- */
+.cf-pv-tag {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 12px;
+  line-height: 18px;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.cf-pv-tag-dup {
+  background: #fde8c8;
+  color: #8a5a00;
+}
+.cf-pv-tag-bad {
+  background: #fde2e2;
+  color: #9b1c1c;
+}
+
+/* ---------- 预览表：专业缺省标记 ---------- */
+.cf-pv-miss {
+  color: #9ca3af;
+  font-style: normal;
+  font-size: 12px;
+}
+
+/* ---------- 预览区：行号口径提示 ---------- */
+.cf-pv-note {
+  margin: 8px 0 0;
+  padding: 6px 10px;
+  border-left: 3px solid #c7d2fe;
+  background: #f5f7ff;
+  color: #4b5563;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* ---------- 汇总条 ---------- */
+.cf-sum {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background: #fafafa;
+}
+.cf-sum-title {
+  font-weight: 600;
+  color: #111827;
+  margin-bottom: 4px;
+}
+.cf-sum-line {
+  font-size: 13px;
+  color: #4b5563;
+  line-height: 1.7;
+}
+
+/* ---------- 可展开的跳过明细 ---------- */
+.cf-sum-detail {
+  margin-top: 8px;
+}
+.cf-sum-detail > summary {
+  cursor: pointer;
+  font-size: 13px;
+  color: #2563eb;
+  user-select: none;
+  list-style: revert;
+}
+.cf-sum-detail > summary:hover {
+  text-decoration: underline;
+}
+.cf-sum-list {
+  margin: 8px 0 0;
+  padding-left: 20px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+.cf-sum-item {
+  font-size: 13px;
+  line-height: 1.8;
+  color: #4b5563;
+  word-break: break-all;
+}
+
+/* ---------- 导入完成弹窗内的明细 ---------- */
+.cf-modal-body .cf-sum-detail {
+  margin: 10px 0 4px;
+}
+.cf-modal-body .cf-sum-item {
+  line-height: 1.8;
+}
+
+/* ---------- 窄屏适配（375px 基准） ---------- */
+@media (max-width: 420px) {
+  .cf-pv-lineno {
+    width: 68px;
+    min-width: 68px;
+    font-size: 11px;
+  }
+  .cf-pv-tag {
+    font-size: 11px;
+    padding: 1px 5px;
+  }
+  .cf-sum {
+    padding: 8px 10px;
+  }
+  .cf-sum-item,
+  .cf-sum-line {
+    font-size: 12px;
+  }
+}
